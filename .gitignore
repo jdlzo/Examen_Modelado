@@ -9,4 +9,3 @@ dist/
 *.sqlite*
 supabase/.temp/
 supabase/.branches/
-index.html
