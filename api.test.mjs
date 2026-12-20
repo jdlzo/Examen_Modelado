@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
-import {example,invalidExample} from './server/domain.mjs'
+import {example,invalidExample,validate} from './server/domain.mjs'
 import handler from './api/workspace.js'
 
 async function start(t,fn){
@@ -46,9 +46,7 @@ test('La API valida la petición y envía a Supabase la revisión y el espacio d
   assert.deepEqual(await read(),{revision:2,data:empty})
 })
 
-import {test} from 'node:test'
-import assert from 'node:assert/strict'
-import {validate} from './server/domain.mjs'
+
 
 test('rechaza códigos de entrada duplicados', () => {
   const bad = {
