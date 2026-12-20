@@ -78,7 +78,7 @@ small {font-size:.83rem;color:var(--muted);font-weight:450}
 .stat.person .icon {color:#176fb6;background:#e5f3ff}
 .stat.ok .icon {color:#087660;background:#d9faf1}
 .stat strong {display:block;font-weight:650;font-size:1.65rem;line-height:1.2}
-.stat small {font-size:.9rem;font-weight:500}
+.stat small {display:block;font-size:.9rem;font-weight:500}
 .roster {padding:26px 30px 18px}
 .actions,.filters,.pages {gap:10px}
 .outline,.ghost {background:white;color:#313c56;border-color:#d7ddeb}

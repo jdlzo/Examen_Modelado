@@ -109,11 +109,13 @@ function render() {
   renderEvents()
   const info = event()
   const tickets = ticketsOf(current)
+  const checkedIn = tickets.filter(t => t.checkedIn).length
+  const rate = tickets.length ? Math.round((checkedIn * 100) / tickets.length) : 0
   get('date').textContent = dateLabel(info.date)
   get('eventName').textContent = info.name
-  get('capacity').textContent = tickets.length === info.capacity
+  get('capacity').textContent = (tickets.length === info.capacity
     ? 'Aforo completo · ' + info.capacity + ' entradas'
-    : tickets.length + ' de ' + info.capacity + ' cupos reservados'
+    : tickets.length + ' de ' + info.capacity + ' cupos reservados') + ' · ' + checkedIn + ' ingreso' + (checkedIn === 1 ? '' : 's') + ' (' + rate + '%)'
   const meter = get('meter')
   meter.setAttribute('aria-valuemax', String(info.capacity))
   meter.setAttribute('aria-valuenow', String(tickets.length))
@@ -121,14 +123,14 @@ function render() {
   get('issue').disabled = tickets.length >= info.capacity
   const stats = get('stats')
   stats.replaceChildren()
-  for (const [key, name, count] of [
-    ['ticket', 'Entradas emitidas', tickets.length],
-    ['person', 'Cupos libres', info.capacity - tickets.length],
-    ['ok', 'Ingresos', tickets.filter(t => t.checkedIn).length]
+  for (const [key, name, count, detail] of [
+    ['ticket', 'Entradas emitidas', tickets.length, tickets.length === info.capacity ? 'Aforo completo' : 'de ' + info.capacity + ' cupos'],
+    ['person', 'Cupos libres', info.capacity - tickets.length, info.capacity - tickets.length === 0 ? 'Sin cupos' : 'disponibles'],
+    ['ok', 'Ingresos registrados', checkedIn, rate + '% de asistencia']
   ]) {
     const item = el('div', 'stat ' + key)
     const value = el('div')
-    value.append(el('small', '', name), el('strong', '', String(count)))
+    value.append(el('small', '', name), el('strong', '', String(count)), el('small', '', detail))
     item.append(icon(key), value)
     stats.append(item)
   }

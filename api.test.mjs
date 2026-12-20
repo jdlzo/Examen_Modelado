@@ -45,3 +45,18 @@ test('La API valida la petición y envía a Supabase la revisión y el espacio d
   assert.equal((await send(1,empty)).status,200)
   assert.deepEqual(await read(),{revision:2,data:empty})
 })
+
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {validate} from './server/domain.mjs'
+
+test('rechaza códigos de entrada duplicados', () => {
+  const bad = {
+    events:[{id:'e1',name:'Taller',date:'2026-12-16',capacity:2}],
+    tickets:[
+      {id:'t1',eventId:'e1',name:'A',code:'PASE-01',checkedIn:false},
+      {id:'t2',eventId:'e1',name:'B',code:'PASE-01',checkedIn:false}
+    ]
+  }
+  assert.equal(validate(bad), 'Hay entradas duplicadas.')
+})
