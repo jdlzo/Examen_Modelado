@@ -1,0 +1,20 @@
+{
+  "installCommand": "npm ci --no-audit --no-fund --ignore-scripts",
+  "buildCommand": "npm test && npm run build && node server/check-ci.mjs",
+  "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    }
+  ]
+}

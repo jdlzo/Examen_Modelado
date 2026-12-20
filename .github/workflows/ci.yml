@@ -1,0 +1,34 @@
+name: Validar y compilar
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - run: test -s dist/index.html
+      - name: Verificar PostgreSQL y aislamiento de datos
+        run: |
+          docker run -d --name pgcheck --network none -e POSTGRES_PASSWORD="$(openssl rand -hex 32)" postgres:17-alpine
+          for i in {1..40}; do
+            if docker exec pgcheck pg_isready -h 127.0.0.1 -U postgres; then break; fi
+            sleep 1
+          done
+          docker exec pgcheck psql -v ON_ERROR_STOP=1 -U postgres -c 'create role anon nologin; create role authenticated nologin;'
+          docker exec -i pgcheck psql -v ON_ERROR_STOP=1 -U postgres < "$(ls supabase/migrations/*.sql)"
+          docker exec -i pgcheck psql -v ON_ERROR_STOP=1 -U postgres < supabase/tests/aislamiento.sql
